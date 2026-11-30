@@ -140,10 +140,9 @@ describe("connectShepherd", () => {
     expect(store.has("rakazo.session_token")).toBe(false);
   });
 
-  // PENDING OWNER DECISION: what a server that answers with `tailnet:false` and no tailnet sign-in
-  // should do. Today the app keeps the plain open (so a server without tailnet mode still works);
-  // the onboarding contract would show Connect Tailscale. This documents the current behaviour only.
-  it("keeps the plain open for the shape the live server sends today (tailnet false, password only)", async () => {
+  // The server lists "tailnet" in auth_modes only for a caller it identified on the tailnet, so an
+  // off-tailnet phone sees password only. The contract sends it to Tailscale, not to the open.
+  it("shows Connect Tailscale without calling open when the server says the caller is off the tailnet", async () => {
     discovery = {
       status: 200,
       body: {
@@ -154,8 +153,9 @@ describe("connectShepherd", () => {
         tailnet: false,
       },
     };
-    await expect(connect()).resolves.toEqual({ kind: "connected" });
-    expect(paths()).toEqual(["GET /.well-known/herdr-shepherd", "POST /api/auth/open"]);
+    await expect(connect()).resolves.toEqual({ kind: "connect-tailscale" });
+    expect(paths()).toEqual(["GET /.well-known/herdr-shepherd"]);
+    expect(store.has("rakazo.session_token")).toBe(false);
   });
 
   it("ignores a bridge_url that is not https", async () => {

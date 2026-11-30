@@ -77,11 +77,8 @@ describe("probeShepherd", () => {
     await expect(probeShepherd(base)).resolves.toEqual({ kind: "password" });
   });
 
-  // PENDING OWNER DECISION: this is the shape the live server sends today. The app keeps the plain
-  // open for it; the onboarding contract would show Connect Tailscale instead. The server only sends
-  // tailnet:true to an identified tailnet peer and lists "tailnet" in auth_modes only when
-  // tailnet_open_owner is on, so "tailnet:false with a tailnet mode" is not a response it can emit.
-  it("keeps the plain open for the live shape: tailnet false, password only, no bridge_url", async () => {
+  // The live server's answer to a caller it did not identify on the tailnet.
+  it("sends an off-tailnet caller to Tailscale: tailnet false, password only, no bridge_url", async () => {
     reply = {
       status: 200,
       body: {
@@ -92,7 +89,12 @@ describe("probeShepherd", () => {
         tailnet: false,
       },
     };
-    await expect(probeShepherd(base)).resolves.toEqual({ kind: "password" });
+    await expect(probeShepherd(base)).resolves.toEqual({ kind: "off-tailnet" });
+  });
+
+  it("checks the api_version before anything else", async () => {
+    reply = { status: 200, body: wellKnown({ api_version: 2, tailnet: false }) };
+    await expect(probeShepherd(base)).resolves.toEqual({ kind: "update-app" });
   });
 
   it("refuses a redirect from the discovery endpoint", async () => {

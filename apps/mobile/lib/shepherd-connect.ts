@@ -17,7 +17,7 @@ export type ConnectResult =
 
 /**
  * Zero-typing onboarding for the single-chat build: probe the baked-in bridge, then open the owner
- * session. A server that is off the tailnet or too new for this app gets its own screen; a server
+ * session. A caller off the tailnet, or an app too old for the server, gets its own screen; a server
  * without discovery, or without tailnet sign-in, still gets the existing open (one-person servers).
  * Any other open failure throws, as before.
  */

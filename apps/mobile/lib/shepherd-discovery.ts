@@ -55,11 +55,11 @@ export function acceptBridgeUrl(value: unknown, allowLoopbackHttp = false): stri
 
 function interpret(body: WellKnown, probed: string, allowLoopbackHttp: boolean): Discovery {
   if (body.api_version !== SUPPORTED_API_VERSION) return { kind: "update-app" };
-  const modes = Array.isArray(body.auth_modes) ? body.auth_modes : [];
-  // A server that never offers tailnet sign-in keeps the plain open; only one that does can send
-  // the person to Tailscale.
-  if (!modes.includes("tailnet")) return { kind: "password" };
+  // The server offers tailnet sign-in only to a caller it identified on the tailnet, so a caller it
+  // did not identify goes to Tailscale whatever the modes say.
   if (body.tailnet !== true) return { kind: "off-tailnet" };
+  const modes = Array.isArray(body.auth_modes) ? body.auth_modes : [];
+  if (!modes.includes("tailnet")) return { kind: "password" };
   return {
     kind: "tailnet",
     bridgeUrl: acceptBridgeUrl(body.bridge_url, allowLoopbackHttp) ?? probed,
